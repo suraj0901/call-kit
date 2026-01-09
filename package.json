@@ -1,0 +1,52 @@
+{
+  "name": "@yourscope/call-kit",
+  "version": "0.1.0",
+  "description": "Developer-friendly abstraction layer over WebRTC for 1:1 audio/video calls with screen sharing and chat",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["webrtc", "peer-to-peer", "video-call", "audio-call", "peerjs", "screen-sharing", "chat", "typescript"],
+  "author": "CallKit Contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourorg/call-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourorg/call-kit/issues"
+  },
+  "homepage": "https://github.com/yourorg/call-kit#readme",
+  "license": "MIT",
+  "peerDependencies": {
+    "peerjs": "^1.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "happy-dom": "^12.0.0"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ]
+}

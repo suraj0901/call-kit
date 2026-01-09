@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CallKit - Basic Example</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .video-container { display: flex; gap: 20px; margin: 20px 0; }
+        video { width: 300px; height: 200px; background: #000; }
+        .controls { margin: 10px 0; }
+        button { margin: 5px; padding: 10px 20px; }
+        #chat { border: 1px solid #ccc; height: 200px; overflow-y: auto; padding: 10px; margin: 10px 0; }
+        input { width: 300px; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>CallKit - Basic Call Example</h1>
+    
+    <div class="controls">
+        <input type="text" id="remotePeerId" placeholder="Remote Peer ID">
+        <button onclick="startCall()">Start Call</button>
+        <button onclick="hangup()">Hang Up</button>
+    </div>
+    
+    <div class="controls">
+        <button onclick="toggleCamera()">Toggle Camera</button>
+        <button onclick="shareScreen()">Share Screen</button>
+        <button onclick="stopScreenShare()">Stop Sharing</button>
+    </div>
+    
+    <div class="video-container">
+        <div>
+            <h3>Local Video</h3>
+            <video id="localVideo" autoplay muted></video>
+        </div>
+        <div>
+            <h3>Remote Video</h3>
+            <video id="remoteVideo" autoplay></video>
+        </div>
+    </div>
+    
+    <div>
+        <h3>Chat</h3>
+        <div id="chat"></div>
+        <input type="text" id="messageInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    
+    <div id="status">Status: Initializing...</div>
+
+    <script type="module">
+        import { CallClient, createMediaController } from '../dist/index.js'
+        
+        let client
+        let mediaController
+        let currentCall
+        let chat
+        
+        async function init() {
+            try {
+                // Initialize client and media
+                client = await CallClient.create({ debug: true })
+                mediaController = createMediaController(true)
+                
+                document.getElementById('status').textContent = `Ready! Your Peer ID: ${client.peerId}`
+                
+                // Get initial camera stream
+                const result = await mediaController.acquire({ audio: true, video: true })
+                if (result.ok) {
+                    document.getElementById('localVideo').srcObject = result.value.stream
+                }
+                
+                // Handle incoming calls
+                client.on('incoming-call', (call) => {
+                    if (confirm(`Incoming call from ${call.remotePeerId}. Accept?`)) {
+                        acceptCall(call)
+                    } else {
+                        call.reject()
+                    }
+                })
+                
+            } catch (error) {
+                document.getElementById('status').textContent = `Error: ${error.message}`
+            }
+        }
+        
+        window.startCall = async function() {
+            const remotePeerId = document.getElementById('remotePeerId').value.trim()
+            if (!remotePeerId) {
+                alert('Please enter a remote peer ID')
+                return
+            }
+            
+            const media = mediaController.getLocalMedia()
+            if (!media) {
+                alert('No media available. Please refresh and allow camera/microphone.')
+                return
+            }
+            
+            currentCall = client.call(remotePeerId, media)
+            setupCall(currentCall)
+        }
+        
+        function acceptCall(call) {
+            const media = mediaController.getLocalMedia()
+            if (media) {
+                call.accept(media)
+                currentCall = call
+                setupCall(call)
+            }
+        }
+        
+        function setupCall(call) {
+            call.on('state-changed', (state) => {
+                document.getElementById('status').textContent = `Call state: ${state.type}`
+                
+                if (state.type === 'connected') {
+                    // Set up remote video
+                    document.getElementById('remoteVideo').srcObject = state.remoteStream
+                    
+                    // Enable chat
+                    chat = call.enableChat()
+                    if (chat) {
+                        chat.on('message-received', (message) => {
+                            addChatMessage(message.senderId, message.content)
+                        })
+                    }
+                }
+            })
+            
+            call.on('error', (error) => {
+                document.getElementById('status').textContent = `Error: ${error.type}`
+            })
+            
+            call.on('remote-screen-share-started', () => {
+                document.getElementById('status').textContent = 'Remote user is sharing screen'
+            })
+            
+            call.on('remote-screen-share-stopped', () => {
+                document.getElementById('status').textContent = 'Screen sharing stopped'
+            })
+        }
+        
+        window.hangup = function() {
+            if (currentCall) {
+                currentCall.hangup()
+                currentCall = null
+                chat = null
+                document.getElementById('remoteVideo').srcObject = null
+                document.getElementById('chat').innerHTML = ''
+            }
+        }
+        
+        window.toggleCamera = async function() {
+            if (!mediaController.getLocalMedia()) return
+            
+            if (mediaController.isScreenSharing()) {
+                const result = await mediaController.switchToCamera()
+                if (result.ok) {
+                    document.getElementById('localVideo').srcObject = result.value.stream
+                    if (currentCall) currentCall.stopScreenShare(result.value)
+                }
+            } else {
+                // Toggle video track
+                const media = mediaController.getLocalMedia()
+                if (media.videoEnabled) {
+                    mediaController.disableVideo()
+                } else {
+                    mediaController.enableVideo()
+                }
+            }
+        }
+        
+        window.shareScreen = async function() {
+            const result = await mediaController.switchToScreen()
+            if (result.ok) {
+                document.getElementById('localVideo').srcObject = result.value.stream
+                if (currentCall) currentCall.startScreenShare(result.value)
+            }
+        }
+        
+        window.stopScreenShare = async function() {
+            const result = await mediaController.switchToCamera()
+            if (result.ok) {
+                document.getElementById('localVideo').srcObject = result.value.stream
+                if (currentCall) currentCall.stopScreenShare(result.value)
+            }
+        }
+        
+        window.sendMessage = function() {
+            const input = document.getElementById('messageInput')
+            const message = input.value.trim()
+            if (message && chat) {
+                chat.sendMessage(message)
+                addChatMessage('You', message)
+                input.value = ''
+            }
+        }
+        
+        window.handleKeyPress = function(event) {
+            if (event.key === 'Enter') {
+                sendMessage()
+            }
+        }
+        
+        function addChatMessage(sender, message) {
+            const chatDiv = document.getElementById('chat')
+            const messageDiv = document.createElement('div')
+            messageDiv.innerHTML = `<strong>${sender}:</strong> ${message}`
+            chatDiv.appendChild(messageDiv)
+            chatDiv.scrollTop = chatDiv.scrollHeight
+        }
+        
+        // Initialize when page loads
+        init()
+    </script>
+</body>
+</html>

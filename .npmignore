@@ -1,0 +1,39 @@
+# Source files
+src/
+tests/
+*.test.ts
+*.test.js
+
+# Development files
+.eslintrc.json
+tsconfig.json
+vitest.config.ts
+
+# Build artifacts
+*.tsbuildinfo
+.nyc_output
+coverage/
+
+# Development dependencies
+node_modules/
+.npm
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Version control
+.git
+.gitignore
+
+# Documentation source (keep README.md)
+docs/
+*.md
+!README.md
+!LICENSE
