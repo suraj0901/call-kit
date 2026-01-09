@@ -1,5 +1,5 @@
 {
-  "name": "@yourscope/call-kit",
+  "name": "webrtc-call-kit",
   "version": "0.1.0",
   "description": "Developer-friendly abstraction layer over WebRTC for 1:1 audio/video calls with screen sharing and chat",
   "type": "module",
@@ -24,12 +24,12 @@
   "author": "CallKit Contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourorg/call-kit.git"
+    "url": "https://github.com/suraj0901/call-kit"
   },
   "bugs": {
-    "url": "https://github.com/yourorg/call-kit/issues"
+    "url": "https://github.com/suraj0901/call-kit/issues"
   },
-  "homepage": "https://github.com/yourorg/call-kit#readme",
+  "homepage": "https://github.com/suraj0901/call-kit#readme",
   "license": "MIT",
   "peerDependencies": {
     "peerjs": "^1.4.7"
