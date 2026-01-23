@@ -24,7 +24,16 @@
     "lint:fix": "eslint src --ext .ts --fix",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["webrtc", "peer-to-peer", "video-call", "audio-call", "peerjs", "screen-sharing", "chat", "typescript"],
+  "keywords": [
+    "webrtc",
+    "peer-to-peer",
+    "video-call",
+    "audio-call",
+    "peerjs",
+    "screen-sharing",
+    "chat",
+    "typescript"
+  ],
   "author": "CallKit Contributors",
   "repository": {
     "type": "git",
@@ -42,15 +51,21 @@
     "@types/node": "^20.0.0",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
-    "eslint": "^8.0.0",
-    "typescript": "^5.0.0",
-    "vitest": "^1.0.0",
     "@vitest/coverage-v8": "^1.0.0",
-    "happy-dom": "^12.0.0"
+    "eslint": "^8.0.0",
+    "happy-dom": "^12.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
   },
   "files": [
     "dist/**/*",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "dependencies": {
+    "@mobily/ts-belt": "^3.13.1",
+    "es-toolkit": "^1.44.0",
+    "fp-ts": "^2.16.11",
+    "neverthrow": "^8.2.0"
+  }
 }
